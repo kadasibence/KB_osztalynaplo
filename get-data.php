@@ -24,32 +24,54 @@ function generateFirst() {
     if ($gender == 0) {
         $firstnameIndex = random_int(0, count(DATA['firstnames']['men']) - 1);
         $firstname = DATA['firstnames']['men'][$firstnameIndex];
+        $genderName = 'fiú';
     } else {
         $firstnameIndex = random_int(0, count(DATA['firstnames']['women']) - 1);
         $firstname = DATA['firstnames']['women'][$firstnameIndex];
+        $genderName = 'lány';
     }
-    return $firstname;
+    return ['firstname' => $firstname, 'gender' => $genderName];
 }
 
-function stringStudent($lastnameIdx, $firstname) {
-    $lastname = DATA['lastnames'][$lastnameIdx];
-    return "{$lastname} {$firstname}";
+function generateGrades() {
+    $subjects = DATA['subjects'];
+    shuffle($subjects);
+    $subjectCount = random_int(5, count($subjects));
+    $grades = [];
+    for ($i = 0; $i < $subjectCount; $i++) {
+        $gradeCount = random_int(1, 5);
+        $list = [];
+        for ($j = 0; $j < $gradeCount; $j++) {
+            $list[] = random_int(1, 5);
+        }
+        $grades[$subjects[$i]] = $list;
+    }
+    return $grades;
 }
 
-function generateStudents() {
+function generateStudents($class) {
     $lastnames = generateLast();
     $students = [];
-    foreach ($lastnames as $lastname) {
-        $students[] = stringStudent($lastname, generateFirst());
+    foreach ($lastnames as $lastnameIdx) {
+        $first = generateFirst();
+        $students[] = [
+            'lastname' => DATA['lastnames'][$lastnameIdx],
+            'firstname' => $first['firstname'],
+            'gender' => $first['gender'],
+            'class' => $class,
+            'grades' => generateGrades(),
+        ];
     }
+    usort($students, function ($a, $b) {
+        return strcmp($a['lastname'] . ' ' . $a['firstname'], $b['lastname'] . ' ' . $b['firstname']);
+    });
     return $students;
 }
 
 function generateClasses() {
     $classes = [];
     foreach (DATA['classes'] as $class) {
-        $classes[$class] = generateStudents();
-        sort($classes[$class]);
+        $classes[$class] = generateStudents($class);
     }
     return $classes;
 }
