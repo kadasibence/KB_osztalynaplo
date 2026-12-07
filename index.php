@@ -80,5 +80,6 @@ th{
     </div>
 
     <script src="app.js"></script>
+<a href="statistics.php">Statisztika</a>
 </body>
 </html>
